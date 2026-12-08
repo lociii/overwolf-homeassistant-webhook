@@ -166,6 +166,11 @@ class BackgroundController {
 
         const gameEventHelper = new GameEventListener(
             {
+                onStatus: (message: string) => {
+                    if (this._gameEventHelper == gameEventHelper) {
+                        this._eventBus.trigger("log", "APP: " + message)
+                    }
+                },
                 onInfoUpdates: (data: unknown) => {
                     if (
                         this._gameEventHelper == gameEventHelper &&
@@ -227,7 +232,12 @@ class BackgroundController {
         this._currentGameShortName = ""
         this._eventBus.trigger(
             "log",
-            "APP: Game event listener stopped: " + JSON.stringify(reason)
+            "APP: Game event listener stopped: " +
+                JSON.stringify(
+                    reason,
+                    (key, value: unknown) =>
+                        key === "commandLine" ? undefined : value
+                )
         )
     }
 

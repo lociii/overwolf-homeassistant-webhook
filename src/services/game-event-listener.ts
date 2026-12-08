@@ -7,6 +7,7 @@ const callbackTimeoutMilliseconds = 10000
 interface GameEventDelegate {
     onInfoUpdates(data: unknown): void
     onNewEvents(data: unknown): void
+    onStatus?(message: string): void
 }
 
 export class GameEventListener {
@@ -27,6 +28,7 @@ export class GameEventListener {
             overwolf.games.events.onInfoUpdates2.addListener(this.onInfoUpdates)
             overwolf.games.events.onNewEvents.addListener(this.onNewEvents)
             await this.registerFeatures(signal)
+            this.delegate.onStatus?.("Requesting initial game info")
             const result = await this.request<unknown>(signal, (resolve) =>
                 overwolf.games.events.getInfo(resolve)
             )
@@ -36,14 +38,20 @@ export class GameEventListener {
             if (
                 !isGameData(result) ||
                 result.success !== true ||
-                !isGameData(result.res)
+                (result.res != null && !isGameData(result.res))
             ) {
                 throw new Error(
                     "Initial game info query failed: " + JSON.stringify(result)
                 )
             }
             this.active = true
-            this.delegate.onInfoUpdates(result.res)
+            if (isGameData(result.res)) {
+                this.delegate.onInfoUpdates(result.res)
+            } else {
+                this.delegate.onStatus?.(
+                    "No initial game info available; waiting for game updates"
+                )
+            }
         } catch (error) {
             if (this.controller === controller) {
                 this.stop()
@@ -78,6 +86,9 @@ export class GameEventListener {
 
     private async registerFeatures(signal: AbortSignal): Promise<void> {
         for (let attempt = 1; attempt <= featureAttempts; attempt++) {
+            this.delegate.onStatus?.(
+                `Registering game features (attempt ${attempt}/${featureAttempts})`
+            )
             const result = await this.request<unknown>(signal, (resolve) =>
                 overwolf.games.events.setRequiredFeatures(
                     this.features,
@@ -93,10 +104,17 @@ export class GameEventListener {
                             this.features.includes(feature)
                     )
                 ) {
+                    this.delegate.onStatus?.(
+                        "Registered game features: " +
+                            result.supportedFeatures.join(", ")
+                    )
                     return
                 }
                 throw new Error("No requested game features are supported")
             }
+            this.delegate.onStatus?.(
+                "Game feature registration rejected: " + JSON.stringify(result)
+            )
             if (attempt === featureAttempts) {
                 throw new Error(
                     "Game feature registration failed: " +
@@ -120,11 +138,18 @@ export class GameEventListener {
                 return
             }
             let settled = false
-            let cleanupOperation: (() => void) | void
+            // Native APIs can return request handles despite their void typings.
+            // Only our cancellable retry delay returns a cleanup function.
+            let cleanupOperation: unknown
+            const cleanupInvocation = () => {
+                if (typeof cleanupOperation === "function") {
+                    cleanupOperation()
+                }
+            }
             const cleanup = () => {
                 clearTimeout(timeout)
                 signal.removeEventListener("abort", onAbort)
-                cleanupOperation?.()
+                cleanupInvocation()
             }
             const fail = (error: unknown) => {
                 if (!settled) {
@@ -149,7 +174,7 @@ export class GameEventListener {
                     }
                 })
                 if (settled) {
-                    cleanupOperation?.()
+                    cleanupInvocation()
                 }
             } catch (error) {
                 fail(error)
