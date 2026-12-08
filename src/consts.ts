@@ -1,6 +1,14 @@
 const interestingFeatures: Partial<Record<number, string[]>> = {
     // World of Warcraft
-    765: ["gep_internal", "game_info", "location ", "player_info"],
+    765: [
+        "gep_internal",
+        "game_info",
+        "location ",
+        "player_info",
+        "match_info",
+        "raid",
+        "encounter",
+    ],
     // Roblox
     4688: ["gep_internal", "game_info", "match_info"],
     // League of Legends
@@ -197,25 +205,20 @@ const interestingFeatures: Partial<Record<number, string[]>> = {
         "player_stats",
         "ring",
     ],
-    // Teamfight Tactics
-    21570: [
-        "gep_internal",
-        "match_info",
-        "me",
-        "roster",
-        "store",
-        "board",
-        "bench",
-        "carousel",
-        "live_client_data",
-        "match_stats",
-    ],
     // Legends of Runeterra
     21620: ["gep_internal", "game_client_data", "match_info"],
     // Escape from Tarkov
     21634: ["gep_internal", "match_info", "game_info"],
     // Valorant
-    21640: ["gep_internal", "game_info", "me", "kill", "death", "match_info"],
+    21640: [
+        "gep_internal",
+        "game_info",
+        "me",
+        "kill",
+        "death",
+        "match_info",
+        "counters",
+    ],
     // Genshin Impact
     21656: ["gep_internal", "game_info", "match_info"],
     // New World
@@ -226,6 +229,8 @@ const interestingFeatures: Partial<Record<number, string[]>> = {
     21876: ["gep_internal", "match_info", "game_info", "me", "kill", "death"],
     // Baldur's Gate III
     22088: ["gep_internal", "game_info", "match_info", "location"],
+    // Roblox Microsoft edition
+    22174: ["gep_internal", "match_info", "game_info"],
     // Minecraft Bedrock
     22176: ["gep_internal", "match_info", "game_info"],
     // Call of Duty: Modern Warfare II
@@ -353,8 +358,28 @@ const interestingFeatures: Partial<Record<number, string[]>> = {
         "match_stats",
         "game_flow",
     ],
+    // WARDOGS
+    28196: ["gep_internal", "match_info", "location"],
+    // Aniimo
+    28230: ["gep_internal", "location", "game_info", "match_info"],
     // WoW Forever
-    28268: ["gep_internal", "player_info", "game_info"],
+    28268: [
+        "gep_internal",
+        "player_info",
+        "game_info",
+        "location",
+        "match_info",
+        "raid",
+        "encounter",
+    ],
+    // ROB RUN
+    28318: [
+        "gep_internal",
+        "game_info",
+        "match_info",
+        "inventory",
+        "interaction",
+    ],
     // Roblox - Rivals
     46883: ["gep_internal", "match_info", "game_info"],
     // LOL Arena PBE

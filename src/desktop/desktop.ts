@@ -1,6 +1,7 @@
 import { AppWindow } from "../AppWindow"
 import { windowNames } from "../consts"
 import { Config } from "../services/config"
+import { AlertMessage } from "../services/alert-message"
 import { EventBus } from "../services/eventbus.js"
 import type {
     AppEventArguments,
@@ -13,6 +14,7 @@ class Desktop extends AppWindow {
     private _eventLog: HTMLElement
     private _eventBusListenerBound: AppEventListener
     private _overwolfEventBus: EventBus
+    private _formMessages: AlertMessage[] = []
 
     public static instance() {
         if (!this._instance) {
@@ -34,11 +36,15 @@ class Desktop extends AppWindow {
     protected async on_close(e: Event) {
         // remove eventbus listener when desktop window gets closed
         this._overwolfEventBus.removeListener(this._eventBusListenerBound)
+        this._formMessages.forEach((message) => message.hide())
     }
 
     public async run() {
         // add our desktop window listener
         this._overwolfEventBus.addListener(this._eventBusListenerBound)
+        for (const event of this._overwolfEventBus.getHistory()) {
+            this._eventBusListener(...event)
+        }
 
         // make sure our settings get saved
         this._registerFormHandler()
@@ -61,6 +67,9 @@ class Desktop extends AppWindow {
             "form_success",
             HTMLDivElement
         )
+        const formError = new AlertMessage(formErrorElement)
+        const formSuccess = new AlertMessage(formSuccessElement)
+        this._formMessages = [formError, formSuccess]
 
         // set the current values
         webhookUrlElement.value = this._config.getWebhookUrl()
@@ -69,8 +78,7 @@ class Desktop extends AppWindow {
         // listen to clicks on the save button
         saveButtonElement.onclick = (e) => {
             // reset results
-            formSuccessElement.classList.remove("show")
-            formErrorElement.classList.remove("show")
+            this._formMessages.forEach((message) => message.hide())
             Array.from(document.getElementsByClassName("form-error")).forEach(
                 function (element, index, array) {
                     element.innerHTML = ""
@@ -84,7 +92,7 @@ class Desktop extends AppWindow {
                     throttleElement.value
                 )
             ) {
-                formErrorElement.classList.add("show")
+                formError.show()
 
                 // show field errors
                 const errors = this._config.getErrors()
@@ -95,7 +103,7 @@ class Desktop extends AppWindow {
                     }
                 }
             } else {
-                formSuccessElement.classList.add("show")
+                formSuccess.show()
                 this._overwolfEventBus.trigger("configSaved", {})
             }
 
@@ -114,7 +122,8 @@ class Desktop extends AppWindow {
     private _eventBusListener(...[eventName, eventValue]: AppEventArguments) {
         // listen to events on the eventbus
         switch (eventName) {
-            case "log": {
+            case "log":
+            case "error": {
                 const entry = document.createElement("div")
                 entry.textContent = eventValue
                 if (this._eventLog.childElementCount == 0) {

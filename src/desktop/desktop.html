@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
@@ -29,14 +29,28 @@
 
         <main>
             <h2>Settings</h2>
-            <div id="form_error" class="alert alert-error">
-                <div id="message">
+            <div id="form_error" class="alert alert-error" role="alert">
+                <div>
                     An error occured while saving the configuration. Please see
                     details below.
                 </div>
+                <button
+                    type="button"
+                    class="alert-close"
+                    aria-label="Dismiss error message"
+                >
+                    &times;
+                </button>
             </div>
-            <div id="form_success" class="alert alert-success">
-                <div id="message">Settings saved successfully.</div>
+            <div id="form_success" class="alert alert-success" role="status">
+                <div>Settings saved successfully.</div>
+                <button
+                    type="button"
+                    class="alert-close"
+                    aria-label="Dismiss success message"
+                >
+                    &times;
+                </button>
             </div>
             <div id="settings" class="container">
                 <div class="row">

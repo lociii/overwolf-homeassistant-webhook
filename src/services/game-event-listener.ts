@@ -35,7 +35,7 @@ export class GameEventListener {
             }
             if (
                 !isGameData(result) ||
-                result.status !== "success" ||
+                result.success !== true ||
                 !isGameData(result.res)
             ) {
                 throw new Error(
@@ -84,7 +84,7 @@ export class GameEventListener {
                     resolve
                 )
             )
-            if (isGameData(result) && result.status === "success") {
+            if (isGameData(result) && result.success === true) {
                 if (
                     Array.isArray(result.supportedFeatures) &&
                     result.supportedFeatures.some(

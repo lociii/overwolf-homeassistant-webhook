@@ -2,13 +2,28 @@ body {
     background-color: #fafafa;
     margin: 0px;
     font-size: 14px;
+    height: 100vh;
     min-height: 600px;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    flex-shrink: 0;
 }
 
 main {
     width: 90%;
     margin: 0 auto;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+main > * {
+    flex-shrink: 0;
 }
 
 h2 {
@@ -77,11 +92,20 @@ h2 {
 }
 
 #logs {
-    height: 380px;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#clear {
+    flex-shrink: 0;
+    align-self: flex-start;
 }
 
 #eventlog {
-    height: 340px;
+    flex: 1;
+    min-height: 0;
     overflow-x: hidden;
     overflow-y: scroll;
     word-wrap: break-word;
@@ -90,7 +114,7 @@ h2 {
 .alert {
     position: relative;
     margin-top: 0.5em;
-    padding: 10px;
+    padding: 10px 40px 10px 10px;
     display: none;
     border-radius: 3px;
 }
@@ -105,4 +129,24 @@ h2 {
 
 .alert.show {
     display: block !important;
+}
+
+.alert-close {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font-size: 22px;
+    line-height: 1;
+    padding: 4px;
+    cursor: pointer;
+}
+
+.alert-close:hover,
+.alert-close:focus-visible {
+    background-color: rgba(0, 0, 0, 0.08);
 }

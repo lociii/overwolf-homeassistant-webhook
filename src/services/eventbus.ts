@@ -17,6 +17,7 @@ type AppEventListener = (...event: AppEventArguments) => void
 
 class EventBus {
     private _listeners: AppEventListener[]
+    private _history: AppEventArguments[] = []
 
     constructor() {
         this._listeners = []
@@ -35,7 +36,17 @@ class EventBus {
     }
 
     trigger(...event: AppEventArguments) {
+        if (event[0] === "log" || event[0] === "error") {
+            this._history.push(event)
+            if (this._history.length > 100) {
+                this._history.shift()
+            }
+        }
         this._listeners.forEach((listener) => listener(...event))
+    }
+
+    getHistory(): AppEventArguments[] {
+        return this._history.slice()
     }
 }
 

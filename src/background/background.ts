@@ -24,6 +24,7 @@ class BackgroundController {
     // the game event listener that will actually connect to the game
     private _gameEventHelper: Nullable<GameEventListener> = null
     private _gameInfoRequestId: number = 0
+    private _lastDetectionMessage: string = ""
 
     // remember which game was the last we started listening to
     private _currentGameId: Nullable<number> = null
@@ -58,8 +59,15 @@ class BackgroundController {
         window._overwolfEventBus = this._eventBus
 
         // wait for games to start/stop
-        overwolf.games.onGameInfoUpdated.addListener(() => {
-            this.refreshRunningGame()
+        overwolf.games.onGameInfoUpdated.addListener((event) => {
+            if (!event.gameInfo) {
+                void this.refreshRunningGame()
+                return
+            }
+            // Use the detected state directly instead of querying it again.
+            // Also invalidate queries started before this update arrived.
+            ++this._gameInfoRequestId
+            this.updateRunningGame(event.gameInfo)
         })
         this._eventBus.addListener((...[eventName]: AppEventArguments) => {
             if (eventName == "configSaved") {
@@ -73,6 +81,7 @@ class BackgroundController {
 
         // TODO: decide when to restore the desktop window
         this._desktopWindow.restore()
+        this._eventBus.trigger("log", "APP: Watching for running games")
         await this.refreshRunningGame()
     }
 
@@ -94,6 +103,27 @@ class BackgroundController {
     private updateRunningGame(
         gameInfo: Nullable<overwolf.games.RunningGameInfo>
     ) {
+        let message: string
+        if (!gameInfo || !gameInfo.isRunning) {
+            message = "APP: Overwolf reports no running game"
+        } else {
+            message =
+                "APP: Game detected: " +
+                gameInfo.title +
+                " (class ID: " +
+                gameInfo.classId +
+                ")"
+            if (!(gameInfo.classId in interestingFeatures)) {
+                message += "; no configured event features for this game"
+            } else if (!this._config.isValid()) {
+                message +=
+                    "; listener disabled: save valid webhook and throttle settings"
+            }
+        }
+        if (message !== this._lastDetectionMessage) {
+            this._lastDetectionMessage = message
+            this._eventBus.trigger("log", message)
+        }
         if (
             !gameInfo ||
             !gameInfo.isRunning ||
