@@ -13,7 +13,14 @@
         "launcher_icon": "icons/launcher_icon.ico",
         "window_icon": "icons/IconMouseOver.png"
     },
-    "permissions": ["Hotkeys", "GameInfo", "FileSystem"],
+    "permissions": [
+        "Hotkeys",
+        "GameInfo",
+        "FileSystem",
+        "Extensions",
+        "Streaming",
+        "Profile"
+    ],
     "data": {
         "start_window": "background",
         "windows": {
@@ -30,7 +37,7 @@
                 "override_on_update": true,
                 "block_top_window_navigation": true,
                 "size": {
-                    "width": 1024,
+                    "width": 1448,
                     "height": 768
                 }
             }

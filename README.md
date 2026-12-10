@@ -19,6 +19,10 @@ A [step by step setup guide](https://github.com/lociii/homeassistant-overwolf-st
 
 The event log distinguishes listener startup, successful startup, and failures. Startup requires at least one requested feature to be supported and a successful initial game-info query. A successful query with no initial snapshot keeps the listener running to receive live updates. Failed feature registration is attempted up to 10 times, 3 seconds apart; each provider callback has a 10-second timeout. Stopping or switching games cancels pending startup and retries.
 
+## Advertising
+
+The desktop window loads the official Overwolf Ads SDK asynchronously and uses the Tower Plus layout: a 400×60 leaderboard above a 400×600 container. Ad loading failures do not interrupt settings or event forwarding. The ad column is hidden when the window is too small to display it fully.
+
 ## Helpers
 
 ### Scrape game features

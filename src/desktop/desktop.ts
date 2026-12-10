@@ -3,10 +3,17 @@ import { windowNames } from "../consts"
 import { Config } from "../services/config"
 import { AlertMessage } from "../services/alert-message"
 import { EventBus } from "../services/eventbus.js"
+import type { OwAd } from "@overwolf/types/owads"
 import type {
     AppEventArguments,
     AppEventListener,
 } from "../services/eventbus.js"
+
+declare global {
+    interface Window {
+        OwAd?: typeof OwAd
+    }
+}
 
 class Desktop extends AppWindow {
     private static _instance: Desktop
@@ -15,6 +22,8 @@ class Desktop extends AppWindow {
     private _eventBusListenerBound: AppEventListener
     private _overwolfEventBus: EventBus
     private _formMessages: AlertMessage[] = []
+    private _ads: OwAd[] = []
+    private _adsStopped = false
 
     public static instance() {
         if (!this._instance) {
@@ -34,6 +43,7 @@ class Desktop extends AppWindow {
     }
 
     protected async on_close(e: Event) {
+        void this._shutdownAds()
         // remove eventbus listener when desktop window gets closed
         this._overwolfEventBus.removeListener(this._eventBusListenerBound)
         this._formMessages.forEach((message) => message.hide())
@@ -51,6 +61,63 @@ class Desktop extends AppWindow {
 
         // register handler to clear event log
         this._registerClearHandler()
+        window.addEventListener("beforeunload", () => this._shutdownAds())
+        this._loadAds()
+    }
+
+    private _loadAds(): void {
+        const script = document.createElement("script")
+        script.src = "https://content.overwolf.com/libs/ads/latest/owads.min.js"
+        script.async = true
+        script.onerror = () => {
+            console.error("Could not load the Overwolf Ads SDK")
+        }
+        script.onload = () => {
+            if (this._adsStopped) {
+                return
+            }
+            const AdContainer = window.OwAd
+            if (!AdContainer) {
+                console.error("The Overwolf Ads SDK did not expose OwAd")
+                return
+            }
+            try {
+                for (const placement of [
+                    { id: "ha_400x60_dt_top", width: 400, height: 60 },
+                    { id: "ha_400x600_dt_bt", width: 400, height: 600 },
+                ]) {
+                    this._ads.push(
+                        new AdContainer(
+                            this.getElement(placement.id, HTMLElement),
+                            {
+                                size: {
+                                    width: placement.width,
+                                    height: placement.height,
+                                },
+                                containerId: placement.id,
+                            }
+                        )
+                    )
+                }
+            } catch (error) {
+                console.error("Could not initialize Overwolf ads", error)
+                void this._shutdownAds()
+            }
+        }
+        document.head.appendChild(script)
+    }
+
+    private async _shutdownAds(): Promise<void> {
+        this._adsStopped = true
+        await Promise.all(
+            this._ads.splice(0).map(async (advertisement) => {
+                try {
+                    await advertisement.shutdown()
+                } catch (error) {
+                    console.error("Could not shut down an Overwolf ad", error)
+                }
+            })
+        )
     }
 
     private _registerFormHandler() {
