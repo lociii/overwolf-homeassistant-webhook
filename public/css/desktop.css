@@ -34,23 +34,25 @@ main > * {
 }
 
 .tower-plus {
+    box-sizing: content-box;
     flex: 0 0 400px;
-    background: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
 }
 
 .ad-container {
     width: 400px;
-    margin-top: 20px;
+    flex-shrink: 0;
 }
 
 .ad-leaderboard {
     height: 60px;
-    background-image: url("../img/homeassistant_game_events_store_400x60.png");
 }
 
 .ad-tower {
     height: 600px;
-    background-image: url("../img/homeassistant_game_events_github_400x600.png");
 }
 
 @media (max-height: 719px), (max-width: 1119px) {
@@ -67,7 +69,8 @@ h2 {
     margin-bottom: 0;
 }
 
-.container {
+.container,
+.tower-plus {
     background-color: #ffffff;
     border-radius: 12px;
     border-width: 1px;

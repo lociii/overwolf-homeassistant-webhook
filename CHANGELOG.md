@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+## 1.11.0 [2026-12-10]
+
+- Added mandatory ad boxes, see [requirements](https://dev.overwolf.com/ow-electron/getting-started/guidelines-and-requirements/#monetization-requirements).
+
 ## 1.10.0 [2026-12-08]
 
 - Update supported games and features
